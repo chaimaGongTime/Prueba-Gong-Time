@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GongTime · Banco de pruebas Cloudflare Pages</title>
+  <style>
+    :root {
+      --fondo: #10141c;
+      --panel: #171d28;
+      --borde: #2a3342;
+      --texto: #d7dde8;
+      --texto-suave: #8b95a7;
+      --bronce: #c9973f;
+      --bronce-claro: #e8c07a;
+      --ok: #5fb878;
+      --error: #d96c5f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    .mono { font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace; }
+
+    header {
+      border-bottom: 1px solid var(--borde);
+      padding: 1.1rem 1.5rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    header .marca {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-size: 1.05rem;
+    }
+    header .marca span { color: var(--bronce); }
+    header .sub {
+      color: var(--texto-suave);
+      font-size: 0.85rem;
+    }
+
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+    .intro { margin-bottom: 2.5rem; max-width: 60ch; }
+    .intro h1 { font-size: 1.5rem; font-weight: 650; margin-bottom: 0.5rem; }
+    .intro p { color: var(--texto-suave); font-size: 0.95rem; }
+
+    .prueba {
+      background: var(--panel);
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .prueba h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .prueba .desc {
+      color: var(--texto-suave);
+      font-size: 0.87rem;
+      margin-bottom: 1rem;
+    }
+    .prueba .endpoint {
+      font-size: 0.8rem;
+      color: var(--bronce-claro);
+      margin-bottom: 1rem;
+      display: inline-block;
+      background: rgba(201, 151, 63, 0.08);
+      border: 1px solid rgba(201, 151, 63, 0.25);
+      padding: 0.15rem 0.55rem;
+      border-radius: 4px;
+    }
+
+    button, select, input[type="text"] {
+      font: inherit;
+      border-radius: 6px;
+      border: 1px solid var(--borde);
+    }
+    button {
+      background: var(--bronce);
+      color: #1a1408;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.5rem 1.1rem;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--bronce-claro); }
+    button:focus-visible { outline: 2px solid var(--bronce-claro); outline-offset: 2px; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+
+    select, input[type="text"] {
+      background: var(--fondo);
+      color: var(--texto);
+      padding: 0.45rem 0.6rem;
+      font-size: 0.9rem;
+    }
+    .fila { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+
+    .salida {
+      margin-top: 1rem;
+      background: var(--fondo);
+      border: 1px solid var(--borde);
+      border-radius: 6px;
+      padding: 0.9rem 1rem;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--texto-suave);
+      min-height: 3rem;
+    }
+    .salida.ok { border-left: 3px solid var(--ok); color: var(--texto); }
+    .salida.error { border-left: 3px solid var(--error); color: var(--texto); }
+
+    footer {
+      text-align: center;
+      color: var(--texto-suave);
+      font-size: 0.8rem;
+      padding-bottom: 2rem;
+    }
+    footer a { color: var(--bronce-claro); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .salida { transition: border-color 0.2s; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="marca">Gong<span>Time</span></div>
+    <div class="sub mono">banco de pruebas · Cloudflare Pages + Functions</div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>Tres pruebas, tres patrones.</h1>
+      <p>Cada panel llama a una Pages Function distinta del directorio <code class="mono">/functions</code> de este mismo repo. Si esto funciona en producción, la arquitectura web estática + funciones + APIs externas está validada.</p>
+    </div>
+
+    <section class="prueba">
+      <h2>1 · Código en el edge</h2>
+      <p class="desc">La función lee <code class="mono">request.cf</code>, datos que solo existen en el servidor de Cloudflare. Debería devolver el datacenter más cercano a ti (probablemente Madrid, MAD).</p>
+      <span class="endpoint mono">GET /api/edge</span>
+      <div class="fila">
+        <button id="btn-edge">Consultar edge</button>
+      </div>
+      <pre class="salida mono" id="out-edge">— sin ejecutar —</pre>
+    </section>
+
+    <section class="prueba">
+      <h2>2 · Petición a una API externa</h2>
+      <p class="desc">La función llama a la API del Banco Central Europeo desde el servidor y devuelve el tipo de cambio del euro. Mismo patrón que usaríais contra Supabase o n8n con credenciales secretas.</p>
+      <span class="endpoint mono">GET /api/cambio?divisa=…</span>
+      <div class="fila">
+        <select id="sel-divisa" aria-label="Divisa">
+          <option value="USD">EUR → USD</option>
+          <option value="GBP">EUR → GBP</option>
+          <option value="JPY">EUR → JPY</option>
+          <option value="CHF">EUR → CHF</option>
+          <option value="MXN">EUR → MXN</option>
+        </select>
+        <button id="btn-cambio">Consultar cambio</button>
+      </div>
+      <pre class="salida mono" id="out-cambio">— sin ejecutar —</pre>
+    </section>
+
+    <section class="prueba">
+      <h2>3 · POST con variable de entorno</h2>
+      <p class="desc">Envía un JSON a la función. Sin configurar nada responde en modo simulación; si definís <code class="mono">N8N_WEBHOOK_URL</code> en el panel de Cloudflare, lo reenvía a vuestro n8n real.</p>
+      <span class="endpoint mono">POST /api/contacto</span>
+      <div class="fila">
+        <input type="text" id="in-nombre" placeholder="Nombre" value="Javi">
+        <input type="text" id="in-mensaje" placeholder="Mensaje" value="Probando Cloudflare Pages" size="30">
+        <button id="btn-contacto">Enviar</button>
+      </div>
+      <pre class="salida mono" id="out-contacto">— sin ejecutar —</pre>
+    </section>
+  </main>
+
+  <footer>
+    Desplegado desde GitHub · servido por Cloudflare Pages ·
+    <a href="https://developers.cloudflare.com/pages/functions/" target="_blank" rel="noopener">docs de Functions</a>
+  </footer>
+
+  <script>
+    async function llamar(url, opciones, salida, boton) {
+      boton.disabled = true;
+      salida.textContent = "…esperando respuesta…";
+      salida.className = "salida mono";
+      const inicio = performance.now();
+      try {
+        const r = await fetch(url, opciones);
+        const texto = await r.text();
+        const ms = Math.round(performance.now() - inicio);
+        salida.textContent = `HTTP ${r.status} · ${ms} ms\n\n${texto}`;
+        salida.classList.add(r.ok ? "ok" : "error");
+      } catch (err) {
+        salida.textContent = "Error de red: " + err.message;
+        salida.classList.add("error");
+      } finally {
+        boton.disabled = false;
+      }
+    }
+
+    const $ = (id) => document.getElementById(id);
+
+    $("btn-edge").addEventListener("click", (e) =>
+      llamar("/api/edge", {}, $("out-edge"), e.target)
+    );
+
+    $("btn-cambio").addEventListener("click", (e) =>
+      llamar("/api/cambio?divisa=" + $("sel-divisa").value, {}, $("out-cambio"), e.target)
+    );
+
+    $("btn-contacto").addEventListener("click", (e) =>
+      llamar("/api/contacto", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nombre: $("in-nombre").value,
+          mensaje: $("in-mensaje").value,
+        }),
+      }, $("out-contacto"), e.target)
+    );
+  </script>
+</body>
+</html>
